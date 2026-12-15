@@ -3,29 +3,39 @@
 import { useState, type FormEvent } from 'react';
 import { useLanguage } from './i18n/LanguageProvider';
 
-type Status = 'idle' | 'sending' | 'submitted' | 'error';
+type Status = 'idle' | 'sending' | 'waiting' | 'submitted' | 'error' | 'unknown';
+
+const SHOW_WAITING_MS = 10_000;
+const RESPONSE_TIMEOUT_MS = 90_000;
 
 async function sendInquiry(data: FormData) {
   data.set('_subject', '[Plenum] お問い合わせ / Contact Us');
   data.set('_template', 'table');
+  // Standard form encoding avoids an extra CORS preflight before the POST.
+  const body = new URLSearchParams();
+  data.forEach((value, key) => body.append(key, String(value)));
   const response = await fetch('https://formsubmit.co/ajax/contact@plenum.co.jp', {
     method: 'POST',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.fromEntries(data)),
-    signal: AbortSignal.timeout(20000),
+    headers: { Accept: 'application/json' },
+    body,
+    signal: AbortSignal.timeout(RESPONSE_TIMEOUT_MS),
   });
+  if (!response.ok) {
+    return response.status >= 400 && response.status < 500 && response.status !== 408
+      ? 'error' : 'unknown';
+  }
   const result = await response.json();
   // FormSubmit can return an activation notice or a rejection with HTTP 200.
-  if (!response.ok || String(result.success) !== 'true' || /activat/i.test(result.message)) {
-    throw new Error('Inquiry was not accepted');
-  }
+  if (String(result.success) === 'false' || /activat/i.test(result.message)) return 'error';
+  return String(result.success) === 'true' ? 'submitted' : 'unknown';
 }
 
 export default function Contact() {
   const { copy } = useLanguage();
   const labels = copy.contact;
   const [status, setStatus] = useState<Status>('idle');
-  const locked = status === 'sending' || status === 'submitted';
+  const pending = status === 'sending' || status === 'waiting';
+  const locked = pending || status === 'submitted';
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,11 +53,14 @@ export default function Contact() {
     }
 
     setStatus('sending');
+    const timer = setTimeout(() => setStatus('waiting'), SHOW_WAITING_MS);
     try {
-      await sendInquiry(data);
-      setStatus('submitted');
+      setStatus(await sendInquiry(data));
     } catch {
-      setStatus('error');
+      // Losing the response does not mean FormSubmit stopped processing the email.
+      setStatus('unknown');
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -60,7 +73,7 @@ export default function Contact() {
             target.setCustomValidity('');
           }
         }}>
-        <fieldset disabled={locked} aria-busy={status === 'sending'}>
+        <fieldset disabled={locked} aria-busy={pending}>
           <div className="contact-row">
             <label>{labels.name}<input name="name" autoComplete="name" required /></label>
             <label>{labels.company}<input name="company" autoComplete="organization" required /></label>
@@ -73,7 +86,7 @@ export default function Contact() {
           <button type="submit" aria-live="polite">{locked ? labels[status] : labels.submit}</button>
           <p className="contact-note">{labels.note}</p>
         </fieldset>
-        {status === 'error' && <p role="alert">{labels.error}</p>}
+        {(status === 'error' || status === 'unknown') && <p role="alert">{labels[status]}</p>}
       </form>
     </section>
   );
