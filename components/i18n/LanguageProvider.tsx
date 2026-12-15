@@ -10,26 +10,20 @@ const LanguageContext = createContext<{
 } | null>(null);
 
 export default function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, updateLanguage] = useState<Language>('ja');
+  const [language, setLanguage] = useState<Language>('en');
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('plenum-language');
-      if (saved === 'ja' || saved === 'en') updateLanguage(saved);
-    } catch { /* Language selection still works when storage is unavailable. */ }
+    const primary = navigator.language?.split('-')[0].toLowerCase();
+    setLanguage(primary === 'ja' ? 'ja' : 'en');
   }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
-  function setLanguage(next: Language) {
-    updateLanguage(next);
-    try { localStorage.setItem('plenum-language', next); } catch { /* Optional persistence. */ }
-  }
-
   return (
     <LanguageContext.Provider value={{ language, setLanguage, copy: translations[language] }}>
+      <title>{translations[language].title}</title>
       {children}
     </LanguageContext.Provider>
   );

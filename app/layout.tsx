@@ -4,13 +4,17 @@ import { Geist } from "next/font/google";
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import LanguageProvider from '@/components/i18n/LanguageProvider';
+import { translations } from '@/components/i18n/translations';
 import "./globals.css";
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
+const title = translations.en.title;
+const description = 'Reimagining the physical, leveraging the digital. We build products that spark everyday wonder.';
+
 export const metadata: Metadata = {
-  title: 'Plenum',
-  description: 'Making every human action AI-executable. 株式会社Plenumは、AIエージェントに業務をみせて教えるノーコードAXソリューション「Hydrangea」を開発しています。',
+  description,
+  openGraph: { title, description },
 };
 
 export default function RootLayout({
@@ -19,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="ja">
+    <html lang="en">
       <body className={geist.variable}>
         <LanguageProvider>
           <Header />

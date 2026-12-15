@@ -16,7 +16,7 @@ export default function About() {
             return (
               <article key={member.name} className="team-profile" lang={language === 'ja' && member.ja ? 'ja' : 'en'}>
                 <div className="member-overview">
-                  {member.image && <Image src={member.image} alt={profile.name} width={96} height={96} className="member-photo" />}
+                  {member.image && <Image src={member.image} alt={profile.name} width={120} height={120} className="member-photo" />}
                   <div className="member-identity">
                     <h3>{profile.name}</h3>
                     <p className="member-title">{profile.title}</p>
