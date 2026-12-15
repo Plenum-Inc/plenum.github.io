@@ -1,91 +1,45 @@
-'use client';
+function Amoeba({ tone }: { tone: 'warm' | 'cool' }) {
+  return (
+    <svg className={`amoeba ${tone}`} viewBox="0 0 500 500" aria-hidden="true">
+      <defs>
+        <radialGradient id={tone} cx="34%" cy="30%" r="75%">
+          <stop stopColor="var(--light)" />
+          <stop offset=".68" stopColor="var(--middle)" />
+          <stop offset="1" stopColor="var(--edge)" />
+        </radialGradient>
+      </defs>
+      <path fill={`url(#${tone})`} d="M250 48 C350 8 492 106 442 224 S466 415 323 448 S208 346 110 356 S5 170 95 162 S150 88 250 48Z" />
+    </svg>
+  );
+}
 
-import { useEffect, useState } from 'react';
-import { useLanguage } from './i18n/LanguageProvider';
-
-const lines = ['Making every', 'human action', 'AI-executable.'];
-const vision = lines.join(' ');
-const fields = [
-  { label: 'work', color: '#6453df' },
-  { label: 'personal life', color: '#b6297d' },
-  { label: 'sciences', color: '#d84b2b' },
-  { label: 'society', color: '#007e73' },
-  { label: 'humanity', color: '#2a65d3' },
-];
+function Glint({ corner }: { corner: 'top-right' | 'bottom-left' | 'top-left' | 'bottom-right' }) {
+  return (
+    <svg className={`glint ${corner}`} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 0C13.5 9 15 10.5 24 12C15 13.5 13.5 15 12 24C10.5 15 9 13.5 0 12C9 10.5 10.5 9 12 0Z" />
+    </svg>
+  );
+}
 
 export default function Vision() {
-  const { copy } = useLanguage();
-  // Start empty on both server and client, avoiding a flash of the complete title.
-  const [characters, setCharacters] = useState(0);
-  const [fieldIndex, setFieldIndex] = useState(0);
-
-  useEffect(() => {
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let count = 0;
-    let typing: ReturnType<typeof setInterval> | undefined;
-
-    if (motion.matches) {
-      setCharacters(vision.length);
-    } else {
-      typing = setInterval(() => {
-        count += 1;
-        setCharacters(count);
-        if (count >= vision.length) clearInterval(typing);
-      }, 65);
-    }
-
-    // Switching language does not remount or restart this one-time animation.
-    const rotation = setInterval(() => {
-      setFieldIndex((index) => (index + 1) % fields.length);
-    }, 2000);
-
-    function onMotionChange() {
-      if (motion.matches) {
-        clearInterval(typing);
-        setCharacters(vision.length);
-      }
-    }
-    motion.addEventListener('change', onMotionChange);
-    return () => {
-      clearInterval(typing);
-      clearInterval(rotation);
-      motion.removeEventListener('change', onMotionChange);
-    };
-  }, []);
-
-  const field = fields[fieldIndex];
-  let offset = 0;
-
   return (
-    <section id="vision" className="vision-section" aria-labelledby="vision-title">
-      <div className="ripple-scene" aria-hidden="true">
-        <svg className="ripple-lines" viewBox="0 0 1000 1000" fill="none">
-          {Array.from({ length: 13 }, (_, index) => (
-            <ellipse key={index} cx="500" cy="500" rx={70 + index * 32} ry={56 + index * 29} />
-          ))}
-        </svg>
-      </div>
+    <section id="vision" className="vision-section" aria-labelledby="vision-title" lang="en">
+      <Amoeba tone="warm" />
+      <Amoeba tone="cool" />
       <div className="section-shell vision-content">
-        <p className="section-label vision-eyebrow">{copy.sections.vision}</p>
-        <h1 id="vision-title" className="vision-title" aria-label={vision} lang="en">
-          {lines.map((line) => {
-            const start = offset;
-            offset += line.length + 1;
-            const visible = line.slice(0, Math.max(0, characters - start));
-            const isTyping = characters >= start && characters < start + line.length + 1 && characters < vision.length;
-            return (
-              <span className="vision-line" key={line} aria-hidden="true">
-                <span className="vision-line-placeholder">{line}</span>
-                <span className="vision-line-typed">{visible}{isTyping && <span className="typing-cursor" />}</span>
-              </span>
-            );
-          })}
+        <h1 id="vision-title" className="vision-title">
+          Reimagining the <span className="physical">physical</span>,<br />
+          leveraging the <span className="digital">digital</span>
         </h1>
-        <p className="vision-description" lang="en">
-          <span>We help build tools for AI agents</span>{' '}
-          <span className="vision-description-end">for <span className="rotating-field" style={{ color: field.color }}><span key={field.label} className="rotating-word">{field.label}.</span></span></span>
+        <p className="vision-description">
+          We build products that <strong className="spark">
+            spark
+            <Glint corner="top-right" />
+            <Glint corner="bottom-left" />
+            <Glint corner="top-left" />
+            <Glint corner="bottom-right" />
+          </strong> everyday wonder.
         </p>
-        <noscript><p className="vision-noscript" lang="en">{vision}</p></noscript>
       </div>
     </section>
   );

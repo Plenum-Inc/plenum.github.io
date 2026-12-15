@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="563 213 411 597">
+  <title>Phold logo</title>
+  <defs>
+    <linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="596" y1="506" x2="737" y2="400">
+      <stop offset="0" stop-color="#fdfdfd"/>
+      <stop offset=".17" stop-color="#eeeeee"/>
+      <stop offset=".42" stop-color="#a5a5a5"/>
+      <stop offset=".69" stop-color="#626262"/>
+      <stop offset="1" stop-color="#252525"/>
+    </linearGradient>
+  </defs>
+  <path fill="#111213" d="M612 213 H796 C895 213 972 294 973 393 C974 484 904 559 814 559 H744 C721 559 704 575 704 597 V761 C704 788 683 810 657 810 H612 C585 810 563 788 563 761 V263 C563 235 585 213 612 213 Z"/>
+  <path fill="#fdfdfd" d="M580 516 C580 461 615 417 677 382 C734 352 829 320 891 298 C905 293 917 304 910 317 L870 396 C849 435 831 461 803 461 C772 461 731 429 681 429 C628 429 587 468 580 516 Z"/>
+  <path fill="url(#fold)" d="M580 516 C580 467 628 429 681 429 C731 429 772 461 803 461 C708 461 644 484 602 544 C592 558 580 542 580 516 Z"/>
+</svg>
