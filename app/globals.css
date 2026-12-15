@@ -123,8 +123,44 @@ a:focus-visible, button:focus-visible { outline: 2px solid #6453df; outline-offs
 .member-title { margin: 0; color: #827393; font-size: 12px; letter-spacing: .025em; line-height: 1.7; }
 .member-description { margin: 0; color: #64646a; font-size: 14px; line-height: 2.1; text-wrap: pretty; }
 
+.contact-section { padding-bottom: clamp(76px, 9vw, 140px); }
+.contact-form { max-width: 680px; margin: clamp(48px, 5vw, 72px) auto 0; }
+.contact-form fieldset { display: grid; gap: 24px; min-width: 0; transition: opacity .2s; }
+.contact-form fieldset:disabled { opacity: .6; }
+.contact-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.contact-form label { display: grid; gap: 8px; font-size: 14px; font-weight: 500; min-width: 0; }
+.contact-form label input, .contact-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid #d8d6df;
+  border-radius: 12px;
+  background: white;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+.contact-form textarea { resize: vertical; min-height: 8em; }
+.contact-form :is(input, textarea):focus { outline: 2px solid #6453df; outline-offset: 2px; }
+.contact-form button {
+  justify-self: center;
+  width: min(100%, 240px);
+  padding: 14px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: white;
+  font-weight: 600;
+  transition: background .2s;
+}
+.contact-form button:enabled:hover { background: #4945ed; }
+.contact-form :disabled { cursor: default; }
+.contact-note { margin-top: -12px; text-align: center; font-size: 13px; color: #64646a; }
+.contact-form [role="alert"] { margin-top: 16px; font-size: 14px; color: #ad3418; text-align: center; }
+
 @media (max-width: 900px) {
   .team-profiles { max-width: 680px; }
+  .member-description { text-wrap: wrap; text-align: justify; }
   .team-profile { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 }
 @media (max-width: 700px) {
@@ -145,6 +181,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid #6453df; outline-offs
   .product-description:lang(en) { font-size: clamp(18px, 5.8vw, 28px); }
   .team-section { padding-block: 76px 80px; }
   .team-layout { gap: 48px; }
+  .contact-row { grid-template-columns: minmax(0, 1fr); }
+  .contact-form fieldset { gap: 20px; }
   .member-overview { gap: 18px; }
   .member-photo { width: 92px; height: 92px; border-radius: 10px; }
 }
